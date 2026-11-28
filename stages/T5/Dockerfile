@@ -14,7 +14,9 @@ RUN apt-get update \
     && useradd --uid 10001 --user-group --create-home participant
 
 COPY stages/T4/odom_prototype.py stages/T4/scan_match.py /opt/rh/T4/
-COPY stages/T5/ /opt/rh/T5/
+COPY stages/T5/grid.py stages/T5/local_map.py stages/T5/markers.py \
+     stages/T5/nav2.yaml stages/T5/navigate.xml stages/T5/navigate_through.xml \
+     stages/T5/participant.launch.py /opt/rh/T5/
 COPY --chmod=0755 stages/T5/entrypoint.sh /entrypoint.sh
 ENV HOME=/home/participant
 WORKDIR /home/participant

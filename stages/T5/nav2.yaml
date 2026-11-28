@@ -102,7 +102,7 @@ global_costmap:
         plugin: nav2_costmap_2d::InflationLayer
         inflation_radius: 0.52
         cost_scaling_factor: 5.5
-        inflate_around_unknown: true
+        inflate_around_unknown: false
 
 local_costmap:
   local_costmap:
