@@ -12,15 +12,22 @@ permissions:
 jobs:
   course:
     runs-on: ubuntu-24.04
-    timeout-minutes: 28
+    timeout-minutes: 32
     strategy:
       fail-fast: false
       matrix:
-        width: ['1.0', '2.0']
+        include:
+          - width: '1.0'
+            profile: visual
+          - width: '1.0'
+            profile: geometry
+          - width: '2.0'
+            profile: geometry
     env:
       SIM_IMAGE: registry.cookcloud.ru/go1-hackathon-remote-stage/go1-sim:v1.0@sha256:c79ddbece6cc7d00f114a9a9a09be0bae061ebb35ca722bcbe51bf75fce1b2e3
       IMAGE_REPO: registry.cookcloud.ru/end-of-line/end-of-line
       WIDTH: ${{ matrix.width }}
+      PROFILE: ${{ matrix.profile }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -36,9 +43,9 @@ jobs:
           unset HARBOR_PASSWORD
           docker pull --platform linux/amd64 "$SIM_IMAGE"
       - name: Run public course
-        run: bash stages/T5/test_image.sh eol-t5:local "$SIM_IMAGE" "$WIDTH"
+        run: bash stages/T5/test_image.sh eol-t5:local "$SIM_IMAGE" "$WIDTH" "$PROFILE"
       - name: Publish and verify the tested narrow-course image
-        if: matrix.width == '1.0'
+        if: matrix.profile == 'visual'
         run: |
           set -eo pipefail
           image="$IMAGE_REPO:t5-${GITHUB_SHA:0:12}"

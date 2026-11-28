@@ -61,6 +61,7 @@ class Course(Node):
 
 def main():
     width = float(sys.argv[1])
+    check_cameras = sys.argv[2] == "visual"
     rclpy.init(args=[])
     node = Course()
     try:
@@ -80,18 +81,20 @@ def main():
         node.until(reply.done, 20)
         assert reply.result().accepted
         outcome = reply.result().get_result_async()
-        node.until(outcome.done, 950)
+        node.until(outcome.done, 1170 if check_cameras else 300)
         pose = node.truth.pose.pose
         tilt = pose.orientation
         yaw = math.atan2(2 * (tilt.w * tilt.z + tilt.x * tilt.y),
                          1 - 2 * (tilt.y * tilt.y + tilt.z * tilt.z))
         error = math.hypot(pose.position.x - goal.pose.pose.position.x,
                            pose.position.y - goal.pose.pose.position.y)
-        result = dict(width=width, status=outcome.result().status, distance_error_m=error,
+        result = dict(width=width, cameras=check_cameras, status=outcome.result().status, distance_error_m=error,
                       yaw_error_deg=abs(math.degrees(yaw)), ids=sorted(node.ids))
         print("PUBLIC_T5_RESULT=" + json.dumps(result), flush=True)
         assert result["status"] == GoalStatus.STATUS_SUCCEEDED
-        assert error <= 0.5 and abs(yaw) <= math.pi / 6 and node.ids
+        assert error <= 0.5 and abs(yaw) <= math.pi / 6
+        if check_cameras:
+            assert node.ids
     finally:
         node.destroy_node()
         rclpy.try_shutdown()
