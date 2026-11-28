@@ -18,7 +18,7 @@ https://github.com/tim1363/hackaton-EOL/commit/3e4f86934a161373fa09bc45488643753
 docker pull --platform linux/amd64 registry.cookcloud.ru/end-of-line/end-of-line@sha256:8b5d73c8caf9cbe93d394f3c219349c6cda0847f5b68a3642687a72785772e1e
 ```
 
-[Проверка T4 в публичном Gazebo](https://github.com/tim1363/hackaton-EOL/actions/runs/44891122646): плоская RPE 0,89%, `/odom` и TF около 50 Гц, дрейф за 10 с около 4 мм и 0,005°.
+[Проверка T4 в публичном Gazebo](https://github.com/tim1363/hackaton-EOL/actions/runs/44891122646): плоская RPE 0,89%, `/odom` и TF около 50 Гц, дрейф за 10 с около 4 мм и 0,005°. [Оценка эксперта и повторная проверка публикации](t4-submission.md#после-оценки-эксперта).
 
 ## T3
 
