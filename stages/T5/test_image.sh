@@ -19,7 +19,6 @@ test "$(docker image inspect "$image" --format '{{.Os}}/{{.Architecture}}')" = l
 test "$(docker image inspect "$image" --format '{{.Config.User}}')" = 10001:10001
 ping=$(timeout 10s docker run --rm --network none "$image" ping)
 python3 -c 'import json,sys; assert json.loads(sys.argv[1]) == dict(protocol_version="1.0",supported_tasks=["T4","T5"],self_trained_rl=False,preferred_speed_mps=None)' "$ping"
-python3 -m unittest discover -s stages/T5 -p test_grid.py -v
 docker network create --internal "$network" >/dev/null
 args=(--network "$network" -e ROS_DOMAIN_ID=155 -e ROS_LOCALHOST_ONLY=0 -e RMW_IMPLEMENTATION=rmw_cyclonedds_cpp -e CYCLONEDDS_URI=)
 docker run -d --name "$sim" "${args[@]}" -e "COURSE_WIDTH=$width" \
@@ -32,8 +31,11 @@ docker run -d --name "$sim" "${args[@]}" -e "COURSE_WIDTH=$width" \
   '
 docker run -d --name "$participant" "${args[@]}" "$image" T5
 docker create --name "$driver" "${args[@]}" -e "COURSE_WIDTH=$width" --entrypoint bash "$image" -c '
+  set -e
+  PYTHONPATH=/opt/rh/T5 python3 -m unittest discover -s /tmp -p test_grid.py -v
   source /opt/ros/humble/setup.bash
   timeout 1160s python3 -u /tmp/t5_test_course.py "$COURSE_WIDTH"
 ' >/dev/null
 docker cp "$(dirname "$0")/test_course.py" "$driver:/tmp/t5_test_course.py"
+docker cp "$(dirname "$0")/test_grid.py" "$driver:/tmp/test_grid.py"
 docker start -a "$driver"
