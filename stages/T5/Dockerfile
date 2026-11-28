@@ -7,6 +7,7 @@ RUN apt-get update \
         ros-humble-sensor-msgs ros-humble-tf2-ros-py ros-humble-launch-ros \
         ros-humble-nav2-planner ros-humble-nav2-smac-planner \
         ros-humble-nav2-controller ros-humble-nav2-regulated-pure-pursuit-controller \
+        ros-humble-dwb-core ros-humble-dwb-critics ros-humble-dwb-plugins \
         ros-humble-nav2-bt-navigator ros-humble-nav2-behaviors \
         ros-humble-nav2-lifecycle-manager ros-humble-nav2-msgs \
     && rm -rf /var/lib/apt/lists/* \

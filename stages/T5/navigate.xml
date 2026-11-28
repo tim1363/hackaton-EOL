@@ -5,7 +5,10 @@
         <RateController hz="1.0">
           <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
         </RateController>
-        <FollowPath path="{path}" controller_id="FollowPath"/>
+        <Fallback>
+          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <FollowPath path="{path}" controller_id="Footprint"/>
+        </Fallback>
       </PipelineSequence>
       <Wait wait_duration="1"/>
     </RecoveryNode>
