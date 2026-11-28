@@ -5,7 +5,7 @@ RUN apt-get update \
         ros-humble-geometry-msgs ros-humble-nav-msgs ros-humble-rclpy \
         ros-humble-rmw-cyclonedds-cpp ros-humble-rosgraph-msgs \
         ros-humble-sensor-msgs ros-humble-tf2-ros-py ros-humble-launch-ros \
-        ros-humble-nav2-planner ros-humble-nav2-navfn-planner \
+        ros-humble-nav2-planner ros-humble-nav2-smac-planner \
         ros-humble-nav2-controller ros-humble-nav2-regulated-pure-pursuit-controller \
         ros-humble-nav2-bt-navigator ros-humble-nav2-behaviors \
         ros-humble-nav2-lifecycle-manager ros-humble-nav2-msgs \

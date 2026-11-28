@@ -22,11 +22,12 @@ python3 -c 'import json,sys; assert json.loads(sys.argv[1]) == dict(protocol_ver
 docker network create --internal "$network" >/dev/null
 args=(--network "$network" -e ROS_DOMAIN_ID=155 -e ROS_LOCALHOST_ONLY=0 -e RMW_IMPLEMENTATION=rmw_cyclonedds_cpp -e CYCLONEDDS_URI=)
 docker run -d --name "$sim" "${args[@]}" -e "COURSE_WIDTH=$width" \
+  -e LIBGL_ALWAYS_SOFTWARE=1 -e LP_NUM_THREADS=2 \
   --entrypoint bash --user 1000:1000 "$simulator" -c '
     source /opt/ros/humble/setup.bash
     source /home/ros/go1_ws/install/setup.bash
     source /etc/go1_sim_env.sh
-    exec ros2 launch go1_simulation scenario.launch.py scenario:=course \
+    exec xvfb-run -a ros2 launch go1_simulation scenario.launch.py scenario:=course \
       width:="$COURSE_WIDTH" gui:=false lockstep:=true cameras:=true auto_goal:=false
   '
 docker run -d --name "$participant" "${args[@]}" "$image" T5
