@@ -129,10 +129,15 @@ def main():
         assert len(shared) > 750, "Missing paired odometry and TF timestamps"
         assert all(np.allclose(node.odom[stamp], node.transforms[stamp]) for stamp in shared)
         hz = float(sum(start <= stamp <= rest + 10 for stamp in timestamps) / (rest + 10 - start))
+        paired_times = np.array([stamp for stamp in shared if start <= stamp <= rest + 10])
+        ends = np.searchsorted(paired_times, paired_times + 5.0)
+        complete = ends < len(paired_times)
+        paired_min_hz = float(np.min((ends[complete] - np.flatnonzero(complete)) / 5))
         result = dict(path_m=distance, rpe=error, rest_drift_m=drift_m,
-                      rest_drift_deg=drift_deg, odom_hz=hz, paired_tf_samples=len(shared))
+                      rest_drift_deg=drift_deg, odom_hz=hz, paired_tf_samples=len(shared),
+                      paired_min_5s_hz=paired_min_hz, paired_max_gap_s=float(np.max(np.diff(paired_times))))
         print(json.dumps(result, indent=2), flush=True)
-        assert hz >= 20 and error <= .50 and drift_m <= .10 and drift_deg <= 5.0
+        assert hz >= 20 and paired_min_hz >= 20 and error <= .50 and drift_m <= .10 and drift_deg <= 5.0
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

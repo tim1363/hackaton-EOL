@@ -27,7 +27,7 @@ def q_array(q):
 
 class OdomPrototype(Node):
     def __init__(self):
-        super().__init__('t4_scan_odom_prototype', parameter_overrides=[
+        super().__init__('go1_lidar_odometry', parameter_overrides=[
             Parameter('use_sim_time', Parameter.Type.BOOL, True)])
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -35,7 +35,7 @@ class OdomPrototype(Node):
         self.publisher = self.create_publisher(Odometry, '/odom', 10)
         self.create_subscription(Imu, '/imu/data', self.on_imu, qos_profile_sensor_data)
         self.create_subscription(LaserScan, '/scan', self.on_scan, qos_profile_sensor_data)
-        self.create_timer(0.02, self.publish_odom)
+        self.create_timer(0.01, self.publish_odom)
         self.world_trunk = None
         self.reference_yaw = None
         self.previous_scan = None
@@ -44,6 +44,7 @@ class OdomPrototype(Node):
         self.position = np.zeros(2)
         self.velocity = np.zeros(2)
         self.yaw_rate = 0.0
+        self.last_output_ns = None
 
     def trunk_from(self, frame):
         if frame == 'trunk':
@@ -111,9 +112,13 @@ class OdomPrototype(Node):
     def publish_odom(self):
         if self.reference_yaw is None or self.world_trunk is None:
             return
+        now = self.get_clock().now()
+        if now.nanoseconds <= 0 or now.nanoseconds == self.last_output_ns:
+            return
+        self.last_output_ns = now.nanoseconds
         q = quaternion_multiply(yaw_quaternion(-self.reference_yaw), self.world_trunk)
         q /= np.linalg.norm(q)
-        stamp = self.get_clock().now().to_msg()
+        stamp = now.to_msg()
         odom = Odometry()
         odom.header.stamp, odom.header.frame_id, odom.child_frame_id = stamp, 'odom', 'trunk'
         odom.pose.pose.position.x, odom.pose.pose.position.y = map(float, self.position)
@@ -125,8 +130,8 @@ class OdomPrototype(Node):
         transform.child_frame_id = odom.child_frame_id
         transform.transform.translation.x, transform.transform.translation.y = map(float, self.position)
         transform.transform.rotation = odom.pose.pose.orientation
-        self.publisher.publish(odom)
         self.broadcaster.sendTransform(transform)
+        self.publisher.publish(odom)
 
 
 def main():
